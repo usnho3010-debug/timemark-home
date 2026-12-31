@@ -1,7 +1,6 @@
 import { photoOrigin } from './config.js';
 
-const manual = photoOrigin === null;
-if (!manual) {
+{
   const api = new URL(photoOrigin);
   const local = api.origin === location.origin && ['127.0.0.1', 'localhost'].includes(api.hostname);
   if (api.origin !== photoOrigin || (!local && api.protocol !== 'https:')) throw Error('Địa chỉ dịch vụ không hợp lệ.');
@@ -47,7 +46,7 @@ function status(message) {
 }
 
 async function request(path, { body, csrf, prefer, method = body ? 'POST' : 'GET' } = {}) {
-  if (manual || !path.startsWith('/api/')) throw Error('Chưa kết nối dịch vụ đặt ảnh.');
+  if (!path.startsWith('/api/')) throw Error('Chưa kết nối dịch vụ đặt ảnh.');
   const response = await fetch(new URL(path, photoOrigin), {
     credentials:'include', redirect:'error', signal:AbortSignal.timeout(body ? 90000 : 15000),
     method, cache:'no-store',
@@ -143,10 +142,7 @@ function showTransfer(card, transfer) {
     element(panel, 'p', 'Giữ biên lai để đối chiếu giao dịch ' + transfer.id + '.');
     return;
   }
-  if (transfer.simulation) {
-    element(panel, 'p', 'Chưa thể nhận chuyển khoản cho đơn này.');
-    return;
-  }
+  if (transfer.simulation) { element(panel, 'p', 'Thanh toán chưa mở.'); return; }
   if (transfer.qr_url) {
     const qr = element(panel, 'img');
     qr.src = transfer.qr_url;
@@ -224,7 +220,7 @@ function renderOrders() {
         await refresh();
       }, 'photo-order-primary');
       if (!enabled || (!bank_enabled && account.user.balance < order.amount)) {
-        element(actions, 'p', 'Chưa thể thanh toán trực tuyến. Vui lòng liên hệ Zalo để được hỗ trợ.');
+        element(actions, 'p', 'Bản nháp đã lưu. Thanh toán trực tuyến hiện chưa mở.');
       }
       if (enabled && bank_enabled) {
         button(actions, 'Chuyển khoản ngân hàng', async () => {
@@ -276,11 +272,25 @@ filters.addEventListener('click', event => {
 
 async function refresh(automatic = false) {
   const version = ++refreshVersion;
+  try { await readOrders(version, automatic); }
+  catch (error) {
+    if (version !== refreshVersion) return;
+    lastView = '';
+    byId('preview').disabled = true;
+    byId('price').textContent = 'Chưa kết nối được dịch vụ đặt ảnh. Bấm Làm mới để kết nối lại.';
+    byId('jumpOrders').textContent = 'Kết nối lại ↓';
+    if (automatic) return;
+    throw error;
+  }
+}
+
+async function readOrders(version, automatic) {
   const account = await session();
   if (version !== refreshVersion) return;
   const data = await (await request('/api/photo-drafts')).json();
   if (version !== refreshVersion || (automatic && busy)) return;
   const { orders, enabled, price, bank_enabled } = data;
+  if (!Array.isArray(orders) || typeof enabled !== 'boolean') throw Error('Máy chủ trả về dữ liệu không hợp lệ.');
   watchOrders = orders.some(order => order.preview_ready === false || order.transfer || ['waiting','rendering'].includes(order.state));
   const view = JSON.stringify([account.user.id, account.user.balance, orders, enabled, price, bank_enabled]);
   if (view === lastView) return;
@@ -361,35 +371,6 @@ confirmForm.addEventListener('submit', event => {
     byId('photoConfirmCancel').disabled = true;
     try {
       const details = normalizePhotoOrder(Object.fromEntries(new FormData(confirmForm)));
-      if (manual) {
-        const style = getWMStyle();
-        const fields = fieldsForPhotoOrder(style, details);
-        for (const [id, value] of Object.entries(fields)) byId(id).value = value;
-        captureGeneratedData();
-        generatedData.photoCode = '';
-        await renderCanvas();
-        const summary = ['Mình muốn đặt một ảnh Timemark.', byId('wmStyle').selectedOptions[0].textContent,
-          details.time + ' · ' + displayPhotoDate(details.date), details.address,
-          'Tọa độ ' + details.latitude + ', ' + details.longitude];
-
-        const additional = {
-          v3:{company:'Công ty',fullname:'Họ tên',extraNote:'Ghi chú'},
-          attendance:{attendanceLabel:'Tiêu đề',attendanceTags:'Nhãn'},
-          completion:{cpCompany:'Công ty',cpTitle:'Tiêu đề',cpEmployee:'Họ tên',cpNote:'Ghi chú'},
-          patrol:{ptTitle:'Tiêu đề',ptSubtitle:'Tiêu đề phụ',ptWork:'Công việc',ptEmployee:'Họ tên'}
-        };
-        for (const [id,label] of Object.entries(additional[style])) {
-          const field = byId(id);
-          if (field?.value?.trim() && field.getClientRects().length) summary.push(label + ' ' + field.value.trim());
-        }
-        byId('contactSummary').value = summary.join('\n');
-        byId('copyNotice').textContent = '';
-        confirmDialog.close();
-        byId('contactOrder').showModal();
-        byId('contactSummary').setSelectionRange(0, 0);
-        byId('contactSummary').scrollTop = 0;
-        return;
-      }
       confirmStatus.textContent = 'Đang lưu thông tin ảnh…';
       const account = await session();
       const snapshot = await captureDraft();
@@ -441,31 +422,7 @@ showMenu(false);
 menuButton.addEventListener('click', () => showMenu(menu.inert));
 menu.addEventListener('click', () => showMenu(false));
 
-if (manual) {
-  byId('jumpOrders').textContent = 'Cách đặt ảnh ↓';
-  byId('photoOrdersLink').textContent = 'Cách đặt ảnh';
-  byId('photoOrdersTitle').textContent = 'Đặt ảnh qua Zalo';
-  byId('price').textContent = 'Xem trước bố cục trên máy, bấm Đặt ảnh rồi gửi thông tin và ảnh gốc qua Zalo để nhận báo giá.';
-  byId('reloadOrders').hidden = true;
-  byId('list').hidden = true;
-  byId('confirmHint').textContent = 'Kiểm tra thông tin để soạn yêu cầu. Bạn quyết định nội dung gửi qua Zalo.';
-  confirmButton.textContent = 'Soạn yêu cầu';
-  byId('preview').disabled = false;
-  byId('copyOrder').addEventListener('click', async () => {
-    const field = byId('contactSummary');
-    try {
-      await navigator.clipboard.writeText(field.value);
-      byId('copyNotice').textContent = 'Đã sao chép. Dán nội dung vào Zalo và đính kèm ảnh gốc.';
-    } catch {
-      field.focus();
-      field.select();
-      byId('copyNotice').textContent = 'Hãy sao chép phần nội dung đang được chọn.';
-    }
-  });
-} else {
-  byId('confirmHint').textContent = 'Xác nhận để gửi ảnh và thông tin lên máy chủ và lưu bản nháp. Bạn chỉ thanh toán sau khi xem lại đơn.';
-  void act(refresh);
-}
+void act(refresh);
 let polling = false;
 async function pollOrders() {
   if (busy || polling || !watchOrders || document.hidden) return;

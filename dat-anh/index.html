@@ -45,7 +45,7 @@
       <section class="photo-intro" aria-labelledby="orderTitle">
         <div>
           <h1 id="orderTitle">Đặt ảnh lẻ</h1>
-          <p>Chọn mẫu, thêm ảnh và xem trước bố cục.</p>
+          <p>Chọn mẫu, thêm ảnh rồi bấm Tạo ảnh để xem trước.</p>
         </div>
         <a href="#orders" id="jumpOrders">Đơn ảnh của tôi ↓</a>
       </section>
@@ -197,14 +197,14 @@
 
   
 
-        <div class="action-bar"><button id="previewLocal" type="button" class="btn-primary">Xem trước</button>
+        <div class="action-bar"><button id="previewLocal" type="button" class="btn-primary">Tạo ảnh</button>
           <button id="preview" type="button" disabled class="btn-secondary-action">Đặt ảnh</button></div>
       </section>
       <section class="card app-card photo-orders" id="orders" aria-labelledby="photoOrdersTitle">
         <div class="photo-orders-heading">
           <div><h2 id="photoOrdersTitle">Đơn ảnh của tôi</h2><p id="price">Đang kiểm tra giá…</p></div>
           <div class="photo-orders-toolbar">
-            <a id="photoContact" href="https://zalo.me/0559027234" target="_blank" rel="noopener noreferrer">Hỗ trợ Zalo</a>
+
             <button type="button" id="reloadOrders" class="photo-order-button" aria-controls="list">Làm mới</button>
           </div>
         </div>
@@ -219,19 +219,6 @@
         <p id="photoGuestNote" hidden>Mở lại app trên trình duyệt này để xem đơn.</p>
       </section>
     </main>
-    <dialog id="contactOrder" aria-labelledby="contactHeading">
-      <form method="dialog">
-        <h2 id="contactHeading">Gửi yêu cầu qua Zalo</h2>
-        <p>Sao chép thông tin bên dưới, mở Zalo và gửi kèm ảnh gốc để nhận báo giá. Trang web chưa gửi ảnh hay tạo đơn.</p>
-        <textarea id="contactSummary" spellcheck="false" aria-label="Nội dung yêu cầu" readonly rows="7"></textarea>
-        <p role="status" id="copyNotice"></p>
-        <div class="contact-actions">
-          <button class="photo-order-button" type="button" id="copyOrder">Sao chép</button>
-          <a class="photo-order-button photo-order-primary" href="https://zalo.me/0559027234" target="_blank" rel="noopener noreferrer">Mở Zalo ↗</a>
-          <button class="photo-order-button" type="submit">Đóng</button>
-        </div>
-      </form>
-    </dialog>
     <dialog id="photoOrderPreview" aria-labelledby="photoOrderPreviewTitle">
       <div class="photo-preview-heading"><h2 id="photoOrderPreviewTitle">Ảnh xem trước</h2>
         <form method="dialog"><button type="submit" class="photo-order-button">Đóng</button></form></div>
@@ -240,7 +227,7 @@
     <dialog id="photoOrderConfirmation" aria-labelledby="photoOrderConfirmTitle">
       <form id="photoOrderForm">
         <h2 id="photoOrderConfirmTitle">Xác nhận thông tin ảnh</h2>
-        <p><span id="confirmHint">Kiểm tra ngày, giờ và địa điểm trước khi lưu bản nháp. Bước này chưa thu tiền.</span></p>
+        <p><span id="confirmHint">Xác nhận để lưu ảnh và thông tin vào Đơn ảnh của tôi. Bạn có thể kiểm tra lại trước khi thanh toán.</span></p>
         <div class="photo-confirm-grid">
           <label>Ngày trên ảnh<input name="date" type="text" placeholder="dd/mm/yyyy" maxlength="10" required></label>
           <label>Giờ trên ảnh<input name="time" type="text" placeholder="hh:mm · 24 giờ" maxlength="5" required></label>

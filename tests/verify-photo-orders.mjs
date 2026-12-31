@@ -17,12 +17,14 @@ for (const match of page.matchAll(/(?:href|src)="(\.\.?\/[^"?#]+)(?:\?[^"]*)?"/g
 }
 const ids = [...page.matchAll(/\bid="([^"]+)"/g)].map(m => m[1]);
 assert.equal(new Set(ids).size, ids.length);
-for (const id of ['wmStyle','imageInput','c','photoOrderConfirmation','photoOrderForm','orders','contactOrder','preview','previewLocal']) assert(ids.includes(id), id);
+for (const id of ['wmStyle','imageInput','c','photoOrderConfirmation','photoOrderForm','orders','preview','previewLocal']) assert(ids.includes(id), id);
 assert.equal((home.match(/href="dat-anh\/"/g) || []).length, 3);
 for (const old of ['app/', 'app/buy.html', 'guide.html', 'guide-page.html']) assert(home.includes('href="' + old + '"'));
 assert(home.includes('index,follow,max-image-preview:large'));
-assert(!/order-test|thu-van-hanh|preview-credit|local-preview|script\.google\.com|tm_theme|initialPhotoGuestBalance/.test(page + checkout + read('dat-anh/editor.js')));
+assert(!/contactOrder|zalo\.me|manual|order-test|thu-van-hanh|preview-credit|local-preview|script\.google\.com|tm_theme|initialPhotoGuestBalance/.test(page + checkout + read('dat-anh/editor.js')));
 assert(checkout.includes("credentials:'include'") && checkout.includes('X-CSRF-Token'));
+assert(page.includes('>Tạo ảnh</button>') && page.includes('>Đặt ảnh</button>'));
+for (const path of ['/api/photo-session', '/api/photo-drafts', '/api/orders', '/transfer', '/download']) assert(checkout.includes(path));
 const load = path => import('data:text/javascript;base64,' + Buffer.from(read(path)).toString('base64'));
 const { normalizePhotoOrder, fieldsForPhotoOrder, photoOrderFields } = await load('dat-anh/photo-order-fields.js');
 const { styles } = await load('dat-anh/photo-fields.js');

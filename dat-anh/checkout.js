@@ -54,7 +54,7 @@ async function request(path, { body, csrf, prefer, method = body ? 'POST' : 'GET
     headers: { ...(body ? { 'Content-Type':'application/json' } : {}), ...(csrf ? { 'X-CSRF-Token':csrf } : {}),
       ...(prefer ? { Prefer:prefer } : {}) },
     body: body ? JSON.stringify(body) : undefined,
-  });
+  }).catch(() => { throw Error('Không kết nối được dịch vụ đặt ảnh. Hãy làm mới danh sách trước khi gửi lại.'); });
   if (!response.ok) throw Error((await response.json().catch(() => ({}))).error || 'Không kết nối được Timemark.');
   return response;
 }
@@ -371,18 +371,23 @@ confirmForm.addEventListener('submit', event => {
         const summary = ['Mình muốn đặt một ảnh Timemark.', byId('wmStyle').selectedOptions[0].textContent,
           details.time + ' · ' + displayPhotoDate(details.date), details.address,
           'Tọa độ ' + details.latitude + ', ' + details.longitude];
+
         const additional = {
-          v3:['company','fullname','extraNote'], attendance:['attendanceLabel','attendanceTags'],
-          completion:['cpCompany','cpTitle','cpEmployee','cpNote'], patrol:['ptTitle','ptWork','ptEmployee']
+          v3:{company:'Công ty',fullname:'Họ tên',extraNote:'Ghi chú'},
+          attendance:{attendanceLabel:'Tiêu đề',attendanceTags:'Nhãn'},
+          completion:{cpCompany:'Công ty',cpTitle:'Tiêu đề',cpEmployee:'Họ tên',cpNote:'Ghi chú'},
+          patrol:{ptTitle:'Tiêu đề',ptSubtitle:'Tiêu đề phụ',ptWork:'Công việc',ptEmployee:'Họ tên'}
         };
-        for (const id of additional[style]) {
-          const value = byId(id)?.value.trim();
-          if (value) summary.push(value);
+        for (const [id,label] of Object.entries(additional[style])) {
+          const field = byId(id);
+          if (field?.value?.trim() && field.getClientRects().length) summary.push(label + ' ' + field.value.trim());
         }
         byId('contactSummary').value = summary.join('\n');
         byId('copyNotice').textContent = '';
         confirmDialog.close();
         byId('contactOrder').showModal();
+        byId('contactSummary').setSelectionRange(0, 0);
+        byId('contactSummary').scrollTop = 0;
         return;
       }
       confirmStatus.textContent = 'Đang lưu thông tin ảnh…';

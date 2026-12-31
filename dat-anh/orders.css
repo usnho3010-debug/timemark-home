@@ -166,3 +166,11 @@
 .photo-purchase #editor .action-bar {gap:10px}
 .photo-purchase #contactOrder .photo-order-button {width:auto}
 .photo-purchase .photo-order-actions>p {flex:1 1 100%; font-size:.88rem;line-height:1.4}
+
+#contactOrder #contactSummary {height:clamp(165px,32svh,260px);min-height:140px;line-height:1.5;font-size:16px}
+#contactOrder #contactSummary:focus-visible {outline:2px solid var(--order-ok);outline-offset:2px}
+.photo-purchase #contactOrder .contact-actions {position:sticky;bottom:0;background:var(--order-surface);padding:6px 0}
+.photo-purchase #contactOrder .contact-actions button {margin:0}
+.photo-purchase #contactOrder .contact-actions a {justify-content:center}
+.photo-purchase .header-app .photo-home {min-height:40px}
+.photo-purchase #photoOrderConfirmation {max-height:90dvh}

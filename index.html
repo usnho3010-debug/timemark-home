@@ -179,6 +179,11 @@
 .tm-photo-link small {display:block; margin-top:4px; color:#c2d8e2; font-size:12px; font-weight:500; line-height:1.45}
 .tm-photo-notice {justify-content:center; min-height:46px; margin-top:10px}
 :is(.tm-photo-link,.tm-photo-notice):is(:hover,:focus-visible) {border-color:var(--tm-mint); color:white}
+
+@media(max-width:760px) {
+  .tm-photo-link {padding:14px 48px 14px 14px; gap:10px}
+  .tm-photo-link span:last-child {display:none}
+}
 </style>
 </head>
 

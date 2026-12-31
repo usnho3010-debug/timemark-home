@@ -1,0 +1,260 @@
+<!doctype html><html lang="vi" data-theme="dark"><head>
+    <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+    <meta name="robots" content="noindex,follow"><meta name="theme-color" content="#020617">
+    <title>Đặt ảnh lẻ · Timemark Premium</title>
+    <script>try { if (localStorage.getItem('tm_order_theme') === 'light') document.documentElement.dataset.theme = 'light'; } catch {}</script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../app/theme-app.css"><link rel="stylesheet" href="../theme-shared.css">
+    <link rel="stylesheet" href="../app/responsive-ui.css"><link rel="stylesheet" href="../app/attendance-template.css">
+    <link rel="stylesheet" href="../app/completion-app.css"><link rel="stylesheet" href="../app/patrol-template.css">
+    <style>
+@font-face{font-family:TemplateOneText;src:url('../app/attendance-assets/RobotoCondensed.ttf');font-weight:100 900}
+.tm-app-page .template-one-logo-control{margin-bottom:16px}
+.tm-app-page .template-one-logo-control > label{margin-top:0}
+.tm-app-page .template-one-logo-buttons{display:flex;align-items:center;gap:8px}
+.tm-app-page .template-one-logo-buttons button{width:auto;min-width:44px;min-height:44px;margin:0;padding:8px 12px;touch-action:manipulation}
+.tm-app-page .template-one-logo-buttons output{min-width:56px;text-align:center;font-variant-numeric:tabular-nums}
+.tm-app-page .template-one-logo-buttons button:disabled{opacity:.4;cursor:default}
+/* Keep menu and theme controls together, clear of the download action. */
+.tm-app-page .header-app{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;column-gap:8px;padding-right:14px;overflow:visible}
+.tm-app-page .header-app .brand-title{min-width:0;margin-bottom:0!important}
+.tm-app-page .header-app > p{grid-column:1 / -1}
+.tm-app-page .header-controls{display:flex;align-items:center;gap:8px;z-index:20}
+.tm-app-page .header-controls .theme-toggle-btn{position:static!important;margin:0;flex:0 0 44px}
+.tm-app-page .header-controls .tmFab{position:relative;inset:auto;z-index:20}
+.tm-app-page .header-controls .tmFabBtn{width:44px;height:44px;min-height:44px;padding:0;border-radius:13px}
+.tm-app-page .header-controls .tmFabMenu{top:calc(100% + 10px);bottom:auto;right:0;transform-origin:top right}
+</style><link rel="stylesheet" href="./orders.css">
+  </head><body class="tm-app-page photo-purchase">
+    <div class="bg"></div><main class="app" id="photoApp">
+      <header class="header-app">
+    <a href="../" class="brand-title photo-home" title="Về trang chủ Timemark"><span aria-hidden="true">←</span> Timemark</a>
+    <div class="header-controls">
+    <button id="themeToggle" class="theme-toggle-btn" title="Đổi giao diện Sáng/Tối">🌙</button>
+<div class="tmFab">
+  <nav class="tmFabMenu" id="tmFabMenu" aria-label="Timemark">
+      <a href="#photoApp" class="tmFabItem">🖼 <span>Tạo ảnh</span></a>
+      <a id="photoOrdersLink" href="#orders" class="tmFabItem">🖼 <span>Đơn ảnh của tôi</span></a>
+    </nav>
+  <button id="tmFabBtn" class="tmFabBtn">☰</button>
+</div>
+    </div>
+    <p class="key-expiry-line"><span id="photoBalance" hidden></span></p>
+    
+  </header>
+      <section class="photo-intro" aria-labelledby="orderTitle">
+        <div>
+          <h1 id="orderTitle">Đặt ảnh lẻ</h1>
+          <p>Chọn mẫu, thêm ảnh và kiểm tra bố cục trước khi đặt.</p>
+        </div>
+        <a href="#orders" id="jumpOrders">Đơn ảnh của tôi ↓</a>
+      </section>
+      <section id="editor" aria-label="Tạo ảnh">
+        <!-- CARD 2: WATERMARK -->
+  <div class="card app-card watermark-card">
+    <h3 class="section-title">Mẫu ảnh</h3>
+    <label for="wmStyle">Chọn kiểu tạo ảnh</label>
+    <select id="wmStyle" class="style-select-list" onchange="handleStyleChange()" aria-label="Chọn kiểu tạo ảnh">
+      <option value="v3">Mẫu 1 · Timemark V3</option>
+      <option value="attendance">Mẫu 2 · Điểm danh</option>
+      <option value="completion">Mẫu 3 · Hoàn thành</option>
+      <option value="patrol">Mẫu 4 · Tuần tra</option>
+    </select>
+
+  </div>
+    
+  <!-- CARD 1: UPLOAD -->
+  <div class="card app-card upload-card">
+    <h3 class="section-title">Nguồn ảnh</h3>
+    <label for="imageInput">Ảnh gốc (JPEG, PNG hoặc WebP, tối đa 8 MB)</label>
+    <input type="file" id="imageInput" accept="image/jpeg,image/png,image/webp">
+    <div data-template-one-only>
+    <label for="logoInput">Logo thương hiệu (Tùy chọn)</label>
+    <input type="file" id="logoInput" accept="image/*">
+    </div>
+  </div>
+
+  <!-- CARD 3: THÔNG TIN CHECK-IN -->
+  <div class="card app-card form-card">
+    <h3 class="section-title">Thông tin Check-in</h3>
+    <div class="quick-tool-row">
+      <button onclick="setNow()" class="btn-secondary">Lấy giờ thực tế</button>
+      <button onclick="getGPS()" class="btn-secondary">Lấy vị trí GPS</button>
+    </div>
+
+    <div id="formPremium" class="style-form active">
+      <div class="infoGrid">
+        <div><label>Giờ</label><input id="time" placeholder="VD: 13:50"></div>
+        <div><label>Ngày</label><input id="date" placeholder="10 Tháng 3, 2026"></div>
+        <div><label>Thứ</label><input id="weekday" placeholder="Thứ Ba"></div>
+        <div class="fullRow"><label>Địa chỉ</label><textarea id="address" placeholder="Nhập địa chỉ"></textarea></div>
+        <div class="fullRow"><label>Công ty</label><input id="company" placeholder="Nhập tên công ty"></div>
+        <div class="fullRow"><label>Họ tên</label><textarea id="fullname" placeholder="Nhập Họ tên"></textarea></div>
+        <div class="fullRow note-control">
+          <button id="addNoteBtn" class="note-add-btn" type="button" onclick="showExtraNote()">+ Thêm ghi chú</button>
+          <div id="extraNoteWrap" class="extra-note-wrap">
+            <label>Ghi chú thêm</label>
+            <textarea id="extraNote" placeholder="VD: Chức vụ: Giám đốc"></textarea>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div id="formAttendance" class="style-form">
+      <h4 class="attendance-heading">Chỉnh sửa mẫu 2</h4>
+      <div class="attendance-row"><label class="attendance-switch"><input type="checkbox" id="attendanceToggleLogo" aria-label="Bật logo mẫu 2"><span></span></label><label for="attendanceToggleLogo">Logo<small id="attendanceLogoSummary">Chưa chọn logo</small></label></div>
+      <div id="attendanceLogoFields" class="attendance-fields" hidden><label>Ảnh logo<input type="file" id="attendanceLogoInput" accept="image/*"></label></div>
+      <div class="attendance-row"><label class="attendance-switch"><input type="checkbox" id="attendanceToggleTitle" aria-label="Bật tiêu đề mẫu 2" checked><span></span></label><label for="attendanceToggleTitle">Tiêu đề</label></div>
+      <div id="attendanceTitleFields" class="attendance-fields"><label>Nội dung tiêu đề<input id="attendanceLabel" value="Điểm danh" maxlength="80"></label></div>
+      <div class="attendance-row"><label class="attendance-switch"><input type="checkbox" id="attendanceToggleArt" aria-label="Bật kiểu chữ nghệ thuật mẫu 2"><span></span></label><label for="attendanceToggleArt">Kiểu chữ nghệ thuật</label></div>
+      <div id="attendanceArtFields" class="attendance-fields" hidden><label>Kiểu chữ tiêu đề<select id="attendanceArtStyle"><option value="gothic">Chữ cao, đậm</option><option value="italic">Chữ nghiêng</option></select></label></div>
+      <div class="attendance-row"><label class="attendance-switch"><input type="checkbox" id="attendanceToggleTags" aria-label="Bật thẻ mẫu 2"><span></span></label><label for="attendanceToggleTags">Thẻ</label></div>
+      <div id="attendanceTagsFields" class="attendance-fields" hidden><label>Nội dung thẻ<textarea id="attendanceTags" placeholder="VD: Công trình A · Ca sáng"></textarea></label></div>
+      <div class="attendance-row"><label class="attendance-switch"><input type="checkbox" id="attendanceToggleTime" aria-label="Bật thời gian mẫu 2" checked><span></span></label><label for="attendanceToggleTime">Thời gian</label></div>
+      <div id="attendanceTimeFields" class="attendance-fields"><div class="attendance-pair"><label>Giờ<input id="attendanceTime" placeholder="15:07" inputmode="text"></label><label>Thứ<input id="attendanceWeekday" placeholder="Thứ Năm"></label></div><label>Ngày<input id="attendanceDate" placeholder="12 Tháng 11, 2026"></label></div>
+      <div class="attendance-row"><label class="attendance-switch"><input type="checkbox" id="attendanceToggleAddress" aria-label="Bật vị trí mẫu 2" checked><span></span></label><label for="attendanceToggleAddress">Vị trí</label></div>
+      <div id="attendanceAddressFields" class="attendance-fields"><label>Địa chỉ<textarea id="attendanceAddress" placeholder="Nhập địa chỉ điểm danh"></textarea></label></div>
+      <div class="attendance-row"><label class="attendance-switch"><input type="checkbox" id="attendanceToggleCoordinates" aria-label="Bật tọa độ mẫu 2"><span></span></label><label for="attendanceToggleCoordinates">Tọa độ</label></div>
+      <div id="attendanceCoordinatesFields" class="attendance-fields" hidden><div class="attendance-pair"><label>Vĩ độ<input id="attendanceLatitude" inputmode="decimal" placeholder="10.000000"></label><label>Kinh độ<input id="attendanceLongitude" inputmode="decimal" placeholder="105.000000"></label></div></div>
+      <div class="attendance-row"><label class="attendance-switch"><input type="checkbox" id="attendanceToggleMap" aria-label="Bật bản đồ mẫu 2"><span></span></label><label for="attendanceToggleMap">Bản đồ<small id="attendanceMapSummary">Chưa chọn ảnh bản đồ</small></label></div>
+      <div id="attendanceMapFields" class="attendance-fields" hidden><label>Ảnh bản đồ<input type="file" id="attendanceMapInput" accept="image/*"></label><p class="attendance-help">Chọn ảnh bản đồ của vị trí muốn hiển thị. Ảnh được đặt ở góc trên trái; giữ thông tin nguồn bản đồ trong ảnh.</p></div>
+      <details class="attendance-extra"><summary>Thành phần phụ của mẫu 2</summary>
+        <div class="attendance-row"><label class="attendance-switch"><input type="checkbox" id="attendanceToggleVertical" aria-label="Bật mã ảnh mẫu 2" checked><span></span></label><label for="attendanceToggleVertical">Mã ảnh</label></div>
+        <div class="attendance-row"><label class="attendance-switch"><input type="checkbox" id="attendanceToggleBrand" aria-label="Bật thương hiệu mẫu 2" checked><span></span></label><label for="attendanceToggleBrand">Thương hiệu</label></div>
+        <div class="attendance-row"><label class="attendance-switch"><input type="checkbox" id="attendanceToggleCommitment" aria-label="Bật dòng cam kết mẫu 2" checked><span></span></label><label for="attendanceToggleCommitment">Dòng cam kết</label></div>
+        <label class="attendance-color">Màu nhấn<input type="color" id="attendanceColor" value="#ffc533"></label>
+      </details>
+      <div class="attendance-actions"><button type="button" id="attendanceChooseTemplate" class="btn-secondary">Mẫu</button><button type="button" id="attendanceDone">Xong</button></div>
+      <p id="attendanceStatus" role="status" aria-live="polite"></p>
+    </div>
+    <div id="formCompletion" class="style-form">
+      <h4 class="completion-heading">Chỉnh sửa mẫu 3</h4>
+      <div id="cpFields"></div>
+      <details class="completion-extra"><summary>Thành phần phụ của mẫu 3</summary>
+        <div id="cpExtras"></div>
+        <label class="completion-color">Màu khung giờ<input id="cpColor" type="color" value="#00c933"></label>
+        <label class="completion-color">Màu đường dọc<input id="cpLineColor" type="color" value="#ffc400"></label>
+      </details>
+      <div id="cpCustom"></div><button type="button" id="cpAddCustom" class="btn-secondary">+ Thêm thông tin tùy chỉnh</button>
+      <div class="completion-actions"><button type="button" id="cpChooseTemplate" class="btn-secondary">Mẫu</button><button type="button" id="cpDone">Xong</button></div>
+      <p id="cpStatus" role="status" aria-live="polite"></p>
+    </div>
+    <div id="formPatrol" class="style-form">
+      <h4 class="patrol-heading">Chỉnh sửa mẫu 4 — Tuần tra</h4>
+      <div id="ptFields"></div>
+      <details class="patrol-extra"><summary>Thành phần phụ của mẫu 4</summary>
+        <div id="ptExtras"></div>
+        <label class="patrol-color">Màu nhấn<input id="ptColor" type="color" value="#fff36a"></label>
+        <label class="patrol-color">Màu nền khung<input id="ptBackground" type="color" value="#295000"></label>
+        <label>Độ đậm nền khung<input id="ptOpacity" type="range" min="0" max="100" value="70"></label>
+      </details>
+      <div class="patrol-actions"><button type="button" id="ptChooseTemplate" class="btn-secondary">Mẫu</button><button type="button" id="ptDone">Xong</button></div>
+      <p id="ptStatus" role="status" aria-live="polite"></p>
+    </div>
+  </div>
+
+  <!-- CARD 4: PREVIEW -->
+  <div class="card app-card preview-card">
+    <h3 class="section-title">Xem trước</h3>
+    <div class="canvas-wrap">
+      <canvas id="c" style="touch-action: none;"></canvas>
+    </div>
+  </div>
+
+  <!-- CARD 5: TÙY CHỈNH -->
+  <div class="card app-card settings-card">
+    <h3 class="section-title">Tùy chỉnh hiển thị</h3>
+    <div class="scale-control" style="margin-top: 0; margin-bottom: 16px; background: transparent; padding: 0; border: none;">
+      <label>🔍 Kích thước thông tin: <span id="scaleDisplay">100</span>%</label>
+      <input type="range" id="wmScaleSlider" min="50" max="180" value="100" oninput="updateWmScale(this.value)">
+      <span class="hint">👆 Vuốt thanh ngang để thu phóng, hoặc vuốt trực tiếp trên ảnh để di chuyển chữ.</span>
+    </div>
+
+    <div data-template-one-only>
+    <div class="template-one-logo-control">
+      <label id="templateOneLogoScaleLabel">Kích thước logo</label>
+      <div class="template-one-logo-buttons" role="group" aria-labelledby="templateOneLogoScaleLabel">
+        <button id="templateOneLogoSmaller" type="button" class="btn-secondary" onclick="adjustTemplateOneLogoScale(-10)" aria-label="Thu nhỏ logo mẫu 1">−</button>
+        <output id="templateOneLogoScaleDisplay" aria-live="polite">100%</output>
+        <button id="templateOneLogoLarger" type="button" class="btn-secondary" onclick="adjustTemplateOneLogoScale(10)" aria-label="Phóng to logo mẫu 1">+</button>
+        <button type="button" class="btn-secondary" onclick="updateTemplateOneLogoScale(100)">Đặt lại</button>
+      </div>
+    </div>
+    <button class="btnToggle" onclick="toggleAdvanced()">
+      <span class="gear">⚙️</span> Tùy chọn khác
+    </button>
+    <div id="advancedPanel">
+      <div class="toggle-row"><label class="title">Mã ảnh</label><label class="switch"><input type="checkbox" id="toggleVertical" checked><span class="slider"></span></label></div>
+      <div class="toggle-row"><label class="title">Thương hiệu</label><label class="switch"><input type="checkbox" id="toggleBrand" checked><span class="slider"></span></label></div>
+      <div class="toggle-row"><label class="title">Logo</label><label class="switch"><input type="checkbox" id="toggleLogo" checked><span class="slider"></span></label></div>
+      <div class="toggle-row"><label class="title">Giờ & Ngày</label><label class="switch"><input type="checkbox" id="toggleTime" checked><span class="slider"></span></label></div>
+      <div class="toggle-row"><label class="title">Địa chỉ</label><label class="switch"><input type="checkbox" id="toggleAddress" checked><span class="slider"></span></label></div>
+      <div class="toggle-row"><label class="title">Công ty</label><label class="switch"><input type="checkbox" id="toggleCompany" checked><span class="slider"></span></label></div>
+      <div class="toggle-row"><label class="title">Họ tên</label><label class="switch"><input type="checkbox" id="toggleFullname" checked><span class="slider"></span></label></div>
+    </div>
+    </div>
+  </div>
+
+  
+
+        <div class="action-bar"><button id="previewLocal" type="button" class="btn-primary">Xem trước</button>
+          <button id="preview" type="button" disabled class="btn-secondary-action">Đặt ảnh</button></div>
+      </section>
+      <section class="card app-card photo-orders" id="orders" aria-labelledby="photoOrdersTitle">
+        <div class="photo-orders-heading">
+          <div><h2 id="photoOrdersTitle">Đơn ảnh của tôi</h2><p id="price">Đang kiểm tra giá…</p></div>
+          <div class="photo-orders-toolbar">
+            <a id="photoContact" href="https://zalo.me/0559027234" target="_blank" rel="noopener noreferrer">Hỗ trợ Zalo</a>
+            <button type="button" id="reloadOrders" class="photo-order-button" aria-controls="list">Làm mới</button>
+          </div>
+        </div>
+        <div class="photo-order-filters" id="photoOrderFilters" role="group" aria-label="Lọc đơn ảnh" hidden>
+          <button type="button" data-filter="all" aria-pressed="true" aria-controls="list">Tất cả</button>
+          <button type="button" data-filter="open" aria-pressed="false" aria-controls="list">Chưa xong</button>
+          <button type="button" data-filter="done" aria-pressed="false" aria-controls="list">Hoàn thành</button>
+          <button type="button" data-filter="hidden" aria-pressed="false" aria-controls="list">Đã ẩn</button>
+        </div>
+        <p role="status" id="msg" tabindex="-1"></p>
+        <div id="list" class="photo-order-list" role="region" aria-label="Danh sách đơn ảnh" tabindex="0"></div>
+        <p id="photoGuestNote" hidden>Mở lại app trên trình duyệt này để xem đơn.</p>
+      </section>
+    </main>
+    <dialog id="contactOrder" aria-labelledby="contactHeading">
+      <form method="dialog">
+        <h2 id="contactHeading">Gửi yêu cầu qua Zalo</h2>
+        <p>Sao chép thông tin bên dưới, mở Zalo và gửi kèm ảnh gốc để nhận báo giá. Trang web chưa gửi ảnh hay tạo đơn.</p>
+        <textarea id="contactSummary" aria-label="Nội dung yêu cầu" readonly rows="7"></textarea>
+        <p role="status" id="copyNotice"></p>
+        <div class="contact-actions">
+          <button class="photo-order-button" type="button" id="copyOrder">Sao chép</button>
+          <a class="photo-order-button photo-order-primary" href="https://zalo.me/0559027234" target="_blank" rel="noopener noreferrer">Mở Zalo ↗</a>
+          <button class="photo-order-button" type="submit">Đóng</button>
+        </div>
+      </form>
+    </dialog>
+    <dialog id="photoOrderPreview" aria-labelledby="photoOrderPreviewTitle">
+      <div class="photo-preview-heading"><h2 id="photoOrderPreviewTitle">Ảnh xem trước</h2>
+        <form method="dialog"><button type="submit" class="photo-order-button">Đóng</button></form></div>
+      <img id="photoOrderPreviewImage" alt="Ảnh xem trước của đơn">
+    </dialog>
+    <dialog id="photoOrderConfirmation" aria-labelledby="photoOrderConfirmTitle">
+      <form id="photoOrderForm">
+        <h2 id="photoOrderConfirmTitle">Xác nhận thông tin ảnh</h2>
+        <p><span id="confirmHint">Kiểm tra ngày, giờ và địa điểm trước khi lưu bản nháp. Bước này chưa thu tiền.</span></p>
+        <div class="photo-confirm-grid">
+          <label>Ngày trên ảnh<input name="date" type="text" placeholder="dd/mm/yyyy" maxlength="10" required></label>
+          <label>Giờ trên ảnh<input name="time" type="text" placeholder="hh:mm · 24 giờ" maxlength="5" required></label>
+          <label class="photo-confirm-address">Địa chỉ trên ảnh<textarea name="address" required maxlength="1000" rows="2"></textarea></label>
+          <label>Vĩ độ<input name="latitude" inputmode="decimal" required placeholder="10.776900" maxlength="18"></label>
+          <label>Kinh độ<input name="longitude" inputmode="decimal" required placeholder="106.700900" maxlength="18"></label>
+        </div>
+        <button id="photoUseGps" type="button" class="photo-order-button">Dùng GPS thiết bị</button>
+        <p id="photoConfirmStatus" role="status"></p>
+        <div class="photo-confirm-actions">
+          <button id="photoConfirmCancel" type="button" class="photo-order-button">Quay lại</button>
+          <button type="submit" class="photo-order-button photo-order-primary">Xác nhận đặt ảnh</button>
+        </div>
+      </form>
+    </dialog>
+    <script src="./editor.js"></script><script type="module" src="./checkout.js"></script>
+  </body></html>

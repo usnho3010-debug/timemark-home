@@ -168,6 +168,17 @@
 }
 .landing-notice .buttons {gap: 8px; margin-top: 16px}
 .landing-notice .buttons > * {flex: 1 1 auto; width: auto; min-height: 44px; padding: 10px; cursor: pointer}
+.tm-photo-link,.tm-photo-notice {
+  display:flex; align-items:center; gap:12px; text-decoration:none;
+  color:var(--tm-mint); border:1px solid #2c706e; border-radius:13px;
+  background:linear-gradient(105deg,#103438,#0c2333); font-size:14px; font-weight:700;
+}
+.tm-photo-link {max-width:490px; margin-top:12px; padding:13px 17px}
+.tm-photo-link svg {flex:none}
+.tm-photo-link span:last-child {margin-left:auto; font-size:22px}
+.tm-photo-link small {display:block; margin-top:4px; color:#c2d8e2; font-size:12px; font-weight:500; line-height:1.45}
+.tm-photo-notice {justify-content:center; min-height:46px; margin-top:10px}
+:is(.tm-photo-link,.tm-photo-notice):is(:hover,:focus-visible) {border-color:var(--tm-mint); color:white}
 </style>
 </head>
 
@@ -182,6 +193,7 @@
 
   <div class="menu" id="menu">
     <button class="menu-close" type="button" onclick="toggleMenu()" aria-label="Đóng menu">✕</button>
+    <a href="dat-anh/">Đặt ảnh lẻ</a>
     <a href="guide-page.html">Giới thiệu</a>
     <a href="guide.html">Hướng dẫn</a>
     <a href="terms.html">Điều khoản</a>
@@ -208,6 +220,14 @@
           <a class="btnMain" href="app/buy.html"><small>Chưa có key</small><strong>Mua key Timemark</strong></a>
           <a class="btnSub" href="app/"><small>Đã có key</small><strong>Mở app tạo ảnh</strong></a>
         </div>
+
+        <a class="tm-photo-link" href="dat-anh/">
+          <svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="3" width="18" height="18" rx="4"/><circle cx="9" cy="9" r="2"/><path d="m4 18 5-5 3 3 5-5 4 4"/>
+          </svg>
+          <span><strong>Đặt ảnh lẻ</strong><small>Chọn 1 trong 4 mẫu · Không cần mua key</small></span>
+          <span aria-hidden="true">→</span>
+        </a>
 
         <div class="hero-points" aria-label="Lợi ích nổi bật">
           <span>GPS hoặc nhập địa chỉ</span>
@@ -449,6 +469,7 @@ setTimeout(()=>{
     <form method="dialog" style="display: contents"><button class="btnSub" style="min-height: 44px; cursor: pointer" autofocus>Đóng</button></form>
     <a class="btnMain" href="https://zalo.me/0559027234" target="_blank" rel="noopener">Liên hệ Zalo</a>
   </div>
+  <a class="tm-photo-notice" href="dat-anh/">Đặt ảnh lẻ trên web <span aria-hidden="true">→</span></a>
 </dialog>
 
 <script>
